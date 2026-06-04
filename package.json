@@ -1,0 +1,106 @@
+{
+  "name": "todo-lens",
+  "displayName": "Todo Lens",
+  "description": "Track TODO, FIXME, HACK, and NOTE comments across your workspace with a dedicated panel and status bar.",
+  "version": "0.1.0",
+  "publisher": "todo-lens",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "keywords": ["todo", "fixme", "hack", "note", "comments", "productivity"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "todo-lens-sidebar",
+          "title": "Todo Lens",
+          "icon": "$(checklist)"
+        }
+      ]
+    },
+    "views": {
+      "todo-lens-sidebar": [
+        {
+          "id": "todoLens.todoView",
+          "name": "TODOs"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "todoLens.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "todoLens.filterByTag",
+        "title": "Filter by Tag",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "todoLens.clearFilter",
+        "title": "Clear Filter",
+        "icon": "$(clear-all)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "todoLens.refresh",
+          "when": "view == todoLens.todoView",
+          "group": "navigation"
+        },
+        {
+          "command": "todoLens.filterByTag",
+          "when": "view == todoLens.todoView",
+          "group": "navigation"
+        },
+        {
+          "command": "todoLens.clearFilter",
+          "when": "view == todoLens.todoView",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Todo Lens",
+      "properties": {
+        "todoLens.tags": {
+          "type": "array",
+          "default": ["TODO", "FIXME", "HACK", "NOTE", "XXX"],
+          "description": "Tags to track in comments."
+        },
+        "todoLens.include": {
+          "type": "string",
+          "default": "**/*",
+          "description": "Glob pattern for files to include."
+        },
+        "todoLens.exclude": {
+          "type": "string",
+          "default": "{**/node_modules/**,**/dist/**,**/out/**,.git/**}",
+          "description": "Glob pattern for files to exclude."
+        },
+        "todoLens.enableCodeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show inline CodeLens annotations."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.3.0"
+  }
+}
