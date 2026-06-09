@@ -18,12 +18,21 @@ export async function scanWorkspace(tags: string[]): Promise<TodoItem[]> {
     "{**/node_modules/**,**/dist/**,**/out/**,.git/**}"
   );
 
-  const files = await vscode.workspace.findFiles(include, exclude, 5000);
+  const BINARY_EXT = new Set([
+    "png","jpg","jpeg","gif","webp","svg","ico","bmp","tiff",
+    "mp4","mp3","wav","mov","avi","mkv","webm",
+    "zip","tar","gz","7z","rar",
+    "pdf","exe","dll","so","dylib","wasm",
+    "ttf","otf","woff","woff2",
+    "psd","ai","sketch","fig",
+  ]);
+
+  const allFiles = await vscode.workspace.findFiles(include, exclude, 5000);
+  const files = allFiles.filter((uri) => {
+    const ext = uri.fsPath.split(".").pop()?.toLowerCase() ?? "";
+    return !BINARY_EXT.has(ext);
+  });
   const tagPattern = tags.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-  const regex = new RegExp(
-    `(?://|#|<!--)\\s*(${tagPattern})(?:\\(([^)]+)\\))?:?\\s*(.+?)(?:\\s*-->)?$`,
-    "gim"
-  );
 
   const results: TodoItem[] = [];
 
@@ -35,7 +44,10 @@ export async function scanWorkspace(tags: string[]): Promise<TodoItem[]> {
         const lines = text.split("\n");
 
         for (let i = 0; i < lines.length; i++) {
-          regex.lastIndex = 0;
+          const regex = new RegExp(
+            `(?://+|#+|/\\*+|<!--)\\s*(${tagPattern})(?:\\(([^)]+)\\))?:?\\s*(.+?)\\s*$`,
+            "i"
+          );
           const match = regex.exec(lines[i]);
           if (match) {
             results.push({
@@ -44,12 +56,12 @@ export async function scanWorkspace(tags: string[]): Promise<TodoItem[]> {
               text: match[3].trim(),
               file: uri,
               line: i,
-              col: match.index,
+              col: lines[i].indexOf(match[1]),
             });
           }
         }
       } catch {
-        // skip unreadable files (binary, permission denied, etc.)
+        // skip unreadable files
       }
     })
   );
